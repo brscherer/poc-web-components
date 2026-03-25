@@ -1,7 +1,9 @@
 class PokemonCard extends HTMLElement {
+  private _shadow: ShadowRoot
+
   constructor() {
     super()
-    this.attachShadow({ mode: 'open' })
+    this._shadow = this.attachShadow({ mode: 'open' })
   }
 
   static get observedAttributes() {
@@ -15,7 +17,9 @@ class PokemonCard extends HTMLElement {
   render() {
     const name = this.getAttribute('name') || 'Unknown'
 
-    this.shadowRoot.innerHTML = `
+    const root = this._shadow
+
+    root.innerHTML = `
       <style>
         div {
           border: 1px solid #ccc;
@@ -24,10 +28,20 @@ class PokemonCard extends HTMLElement {
         }
       </style>
 
-      <div>
+      <div id="card">
         <h3>${name}</h3>
       </div>
     `
+
+    const card = root.querySelector('#card') as HTMLElement | null
+    if (card) {
+      card.addEventListener('click', () => {
+        this.dispatchEvent(new CustomEvent('pokemon-click', {
+          detail: { name },
+          bubbles: true
+        }))
+      })
+    }
   }
 
   connectedCallback() {
