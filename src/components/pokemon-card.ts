@@ -1,10 +1,37 @@
 class PokemonCard extends HTMLElement {
-  connectedCallback() {
-    this.innerHTML = `
+  constructor() {
+    super()
+    this.attachShadow({ mode: 'open' })
+  }
+
+  static get observedAttributes() {
+    return ['name']
+  }
+
+  attributeChangedCallback() {
+    this.render()
+  }
+
+  render() {
+    const name = this.getAttribute('name') || 'Unknown'
+
+    this.shadowRoot.innerHTML = `
+      <style>
+        div {
+          border: 1px solid #ccc;
+          padding: 10px;
+          border-radius: 8px;
+        }
+      </style>
+
       <div>
-        <h3>Pokemon Card</h3>
+        <h3>${name}</h3>
       </div>
     `
+  }
+
+  connectedCallback() {
+    this.render()
   }
 }
 
